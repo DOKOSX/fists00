@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSGO Market - Продажа аккаунтов</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- СТИЛИ (Те же самые, что и раньше) --- */
+        :root {
+            --bg-dark: #121212;
+            --bg-card: #1e1e1e;
+            --accent: #ff9800;
+            --text-main: #ffffff;
+            --text-sec: #b0b0b0;
+            --border: #333;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg-dark); color: var(--text-main); }
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        header { background-color: #0f0f0f; border-bottom: 2px solid var(--accent); padding: 15px 0; position: sticky; top: 0; z-index: 100; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 800; }
+        .logo span { color: var(--accent); }
+        nav a { margin-left: 20px; font-weight: 500; }
+        nav a:hover { color: var(--accent); }
+        
+        .user-actions button {
+            background: transparent; border: 1px solid var(--accent); color: var(--accent);
+            padding: 8px 15px; cursor: pointer; border-radius: 4px; margin-left: 10px; font-weight: bold;
+        }
+        .user-actions button:hover { background: var(--accent); color: white; }
+
+        main { padding: 40px 0; min-height: 80vh; }
+        .page { display: none; animation: fadeIn 0.5s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://wallpaperaccess.com/full/1096286.jpg');
+            background-size: cover; padding: 80px 20px; text-align: center; border-radius: 12px; margin-bottom: 40px;
+        }
+        .btn-primary {
+            background-color: var(--accent); color: white; border: none; padding: 12px 30px;
+            font-size: 18px; cursor: pointer; border-radius: 5px; font-weight: bold; transition: 0.3s;
+        }
+        .btn-primary:hover { background-color: #e68900; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px; }
+        .card { background-color: var(--bg-card); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        .card-img { height: 160px; background: #2a2a2a; display: flex; align-items: center; justify-content: center; color: #555; font-size: 40px; }
+        .card-body { padding: 20px; }
+        .card-price { font-size: 20px; color: var(--accent); font-weight: bold; margin: 10px 0; display: block; }
+        .btn-buy { width: 100%; padding: 10px; background: #333; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-buy:hover { background: var(--accent); }
+
+        /* Стили для формы заказа */
+        .checkout-form {
+            max-width: 600px; margin: 0 auto; background: var(--bg-card); padding: 30px; border-radius: 10px; border: 1px solid var(--border);
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text-sec); }
+        .form-group input {
+            width: 100%; padding: 12px; background: #121212; border: 1px solid var(--border); color: white; border-radius: 5px;
+        }
+        .order-summary {
+            background: #121212; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid var(--border);
+        }
+        
+        footer { background: #0f0f0f; padding: 30px 0; text-align: center; color: var(--text-sec); margin-top: 50px; border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-content">
+            <div class="logo">CSGO<span>MARKET</span></div>
+            <nav>
+                <a href="#" onclick="switchPage('home')">Главная</a>
+                <a href="#" onclick="switchPage('catalog')">Каталог</a>
+                <a href="#" onclick="switchPage('recharge')">Пополнить Steam</a>
+            </nav>
+            <div class="user-actions">
+                <button onclick="switchPage('profile')"><i class="fas fa-shopping-cart"></i> <span id="cart-count">0</span></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- ГЛАВНАЯ -->
+        <section id="home" class="page active">
+            <div class="hero">
+                <h1>Торговая площадка CS:GO</h1>
+                <p>Покупай аккаунты с гарантией.</p>
+                <button class="btn-primary" onclick="switchPage('catalog')">Перейти к покупкам</button>
+            </div>
+        </section>
+
+        <!-- КАТАЛОГ -->
+        <section id="catalog" class="page">
+            <h2>Каталог аккаунтов</h2>
+            <div id="products-grid" class="grid" style="margin-top: 20px;"></div>
+        </section>
+
+        <!-- ПОПОЛНЕНИЕ STEAM -->
+        <section id="recharge" class="page">
+            <div class="checkout-form">
+                <h2>Пополнение Steam</h2>
+                <!-- Форма отправляет данные на Formspree -->
+                <form action="https://formspree.io/f/xbjnlqpv" method="POST"> 
+                    <!-- ЗАМЕНИ ССЫЛКУ ВЫШЕ НА СВОЮ ИЗ FORMSPREE -->
+                    <input type="hidden" name="_subject" value="Новый заказ на пополнение Steam!">
+                    
+                    <div class="form-group">
+                        <label>Логин Steam</label>
+                        <input type="text" name="steam_login" placeholder="Ваш логин" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Сумма (RUB)</label>
+                        <input type="number" name="amount" placeholder="500" required>
+                    </div>
+                    <div class="form-group">
+                        <label> (куда придет чек)</label>
+                        <input type="email" name="email" placeholder="mail@example.com" required>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%">Оплатить</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ПРОФИЛЬ / ОФОРМЛЕНИЕ -->
+        <section id="profile" class="page">
+            <h2>Оформление заказа</h2>
+            
+            <div class="checkout-form">
+                <h3>Ваш заказ</h3>
+                <div id="cart-items" class="order-summary">
+                    Корзина пуста
+                </div>
+                <div style="text-align: right; font-size: 20px; margin-bottom: 20px;">
+                    Итого: <span id="total-price" style="color: var(--accent)">0 ₽</span>
+                </div>
+
+                <!-- Форма отправки заказа на почту -->
+                <form id="order-form" action="https://formspree.io/f/xykrgyab" method="POST">
+                     <!-- ЗАМЕНИ ССЫЛКУ ВЫШЕ НА СВОЮ ИЗ FORMSPREE -->
+                    <input type="hidden" name="_subject" value="Новый заказ аккаунта CS:GO!">
+                    <!-- Сюда JS запишет состав корзины -->
+                    <input type="hidden" name="order_details" id="hidden-order-details">
+                    <form
+  action="https://formspree.io/f/xykrgyab"
+                    <div class="form-group">
+                        <label>Ваш Email (для связи)</label>
+                        <input type="email" name="email" placeholder="example@mail.ru" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Telegram для связи (необязательно)</label>
+                        <input type="text" name="telegram" placeholder="@username">
+                    </div>
+                    
+                    <button type="submit" class="btn-primary" style="width: 100%" onclick="prepareOrder()">Подтвердить и оплатить</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 CSGO Market.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- ДАННЫЕ ---
+        const products = [
+            { id: 1, title: "Prime | Silver II", price: 450 },
+            { id: 2, title: "Gold Nova Master", price: 1200 },
+            { id: 3, title: "Global Elite", price: 3500 },
+            { id: 4, title: "Fresh Account", price: 250 },
+        ];
+        let cart = [];
+
+        // --- ИНИЦИАЛИЗАЦИЯ ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+        });
+
+        function switchPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = products.map(p => `
+                <div class="card">
+                    <div class="card-img"><i class="fas fa-gamepad"></i></div>
+                    <div class="card-body">
+                        <div class="card-title">${p.title}</div>
+                        <span class="card-price">${p.price} ₽</span>
+                        <button class="btn-buy" onclick="addToCart(${p.id})">В корзину</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const item = products.find(p => p.id === id);
+            cart.push(item);
+            updateCartUI();
+            alert('Добавлено в корзину!');
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            
+            const container = document.getElementById('cart-items');
+            if(cart.length === 0) {
+                container.innerHTML = 'Корзина пуста';
+                document.getElementById('total-price').innerText = '0 ₽';
+                return;
+            }
+
+            let total = 0;
+            let html = '<ul style="list-style:none; padding:0;">';
+            cart.forEach(item => {
+                total += item.price;
+                html += `<li style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                    <span>${item.title}</span>
+                    <span>${item.price} ₽</span>
+                </li>`;
+            });
+            html += '</ul>';
+            container.innerHTML = html;
+            document.getElementById('total-price').innerText = total + ' ₽';
+        }
+
+        // Подготовка данных перед отправкой формы
+        function prepareOrder() {
+            if(cart.length === 0) {
+                alert("Корзина пуста!");
+                event.preventDefault(); // Отменяем отправку
+                return;
+            }
+            
+            // Собираем текст заказа для скрытого поля
+            let orderText = "";
+            let total = 0;
+            cart.forEach(item => {
+                orderText += `${item.title} (${item.price} руб), `;
+                total += item.price;
+            });
+            orderText += `\nИТОГО: ${total} руб.`;
+            
+            // Записываем в скрытое поле формы
+            document.getElementById('hidden-order-details').value = orderText;
+            
+            // Форма отправится сама собой после этой функции
+        }
+    </script>
+</body>
+</html>
